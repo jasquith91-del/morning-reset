@@ -12,23 +12,27 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .app{max-width:520px;margin:auto;min-height:100vh;padding:24px 20px 36px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
-.brand{font-weight:700;letter-spacing:-.02em}
+.brand{font-weight:700}
 .date{color:var(--muted);font-size:13px}
 h1{font-size:40px;line-height:1.02;letter-spacing:-.05em;margin:0 0 12px}
 .intro{color:var(--muted);font-size:17px;line-height:1.45;margin-bottom:28px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 8px 30px #00000008}
-.primary{width:100%;border:0;border-radius:16px;background:var(--accent);color:white;padding:17px;font-size:17px;font-weight:700;cursor:pointer}
-.secondary{width:100%;border:1px solid var(--line);background:transparent;border-radius:14px;padding:12px 15px;font-weight:600;cursor:pointer;color:var(--ink)}
+.primary{width:100%;border:0;border-radius:16px;background:var(--accent);color:white;padding:17px;font-size:17px;font-weight:700}
+.secondary{width:100%;border:1px solid var(--line);background:transparent;border-radius:14px;padding:12px 15px;font-size:16px;font-weight:600;color:var(--ink)}
 .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:18px}
 .stage{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);font-weight:700}
 .timer{font-size:82px;letter-spacing:-.06em;text-align:center;margin:22px 0 8px;font-variant-numeric:tabular-nums}
 .prompt{text-align:center;font-size:18px;line-height:1.4;margin:0 auto 24px;max-width:360px}
-.breath{width:190px;height:190px;border-radius:50%;border:2px solid var(--accent);margin:12px auto 24px;display:grid;place-items:center;transition:transform 4s ease-in-out}
-.breath span{font-weight:700;color:var(--accent)}
-textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:15px;font:inherit;resize:vertical;outline:none}
-.hidden{display:none}
+.hidden{display:none!important}
 .progress{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin:20px 0}
 .bar{height:100%;background:var(--accent);width:25%;transition:width .3s}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:15px;font:inherit;resize:vertical;margin-bottom:18px}
+.breath{width:190px;height:190px;border-radius:50%;border:2px solid var(--accent);margin:12px auto 24px;display:grid;place-items:center;transition:transform 1s ease}
+.breath span{font-weight:700;color:var(--accent)}
+.stats{display:flex;gap:10px;margin-bottom:20px}
+.stat{flex:1;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.stat strong{display:block;font-size:22px}
+.stat small{color:var(--muted)}
 .history{margin-top:28px}
 .history h2{font-size:20px}
 .entry{padding:14px 0;border-top:1px solid var(--line)}
@@ -37,10 +41,6 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 .mood{display:flex;justify-content:space-between;margin:18px 0}
 .mood button{border:1px solid var(--line);background:var(--card);border-radius:50%;width:46px;height:46px;font-size:21px}
 .note{font-size:12px;color:var(--muted);line-height:1.4;margin-top:18px}
-.stats{display:flex;gap:10px;margin-bottom:20px}
-.stat{flex:1;border:1px solid var(--line);border-radius:16px;padding:14px}
-.stat strong{display:block;font-size:22px}
-.stat small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -51,24 +51,41 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 </header>
 <section id="home">
 <h1>Ten minutes<br>for yourself.</h1>
-<p class="intro">Movement, journaling, meditation and breathwork to start your day.</p>
+<p class="intro">
+Movement, journaling, meditation and breathwork to start your day.
+</p>
 <div class="stats">
-<div class="stat"><strong id="streak">0 🔥</strong><small>current streak</small></div>
-<div class="stat"><strong id="best">0</strong><small>best streak</small></div>
+<div class="stat">
+<strong id="streak">0 🔥</strong>
+<small>current streak</small>
+</div>
+<div class="stat">
+<strong id="best">0</strong>
+<small>best streak</small>
+</div>
 </div>
 <div class="card">
-<div class="meta"><span>MJMB</span><span>10 min</span></div>
-<button class="primary" id="startButton">Start reset</button>
-<p class="note">Complete your Morning Reset each day to build your streak.</p>
+<div class="meta">
+<span>MJMB</span>
+<span>10 min</span>
+</div>
+<button class="primary" onclick="startReset()">
+Start reset
+</button>
+<p class="note">
+Complete your Morning Reset each day to build your streak.
+</p>
 </div>
 <div class="history" id="history"></div>
 </section>
 <section id="session" class="hidden">
 <div class="meta">
-<span class="stage" id="stage"></span>
-<span id="stepCount"></span>
+<span class="stage" id="stage">MOVE</span>
+<span id="stepCount">1 / 4</span>
 </div>
-<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
 <div class="card">
 <div id="timerWrap">
 <div class="timer" id="timer">3:00</div>
@@ -82,304 +99,430 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 <span id="breathText">IN</span>
 </div>
 </div>
-
+<button class="primary" id="actionButton" onclick="startTimer()">
 Begin
-
+</button>
 </div>
 </section>
 <section id="done" class="hidden">
 <h1>Reset complete.</h1>
-<p class="intro">You showed up for yourself today.</p>
+<p class="intro">
+You showed up for yourself today.
+</p>
 <div class="card">
-<div class="stage">How do you feel?</div>
-<div class="mood">
-<button data-mood="😣">😣</button>
-<button data-mood="😕">😕</button>
-<button data-mood="😐">😐</button>
-<button data-mood="🙂">🙂</button>
-<button data-mood="😄">😄</button>
+<div class="stage">
+How do you feel?
 </div>
-
-Done
-
+<div class="mood">
+<button onclick="finishReset('😣')">😣</button>
+<button onclick="finishReset('😕')">😕</button>
+<button onclick="finishReset('😐')">😐</button>
+<button onclick="finishReset('🙂')">🙂</button>
+<button onclick="finishReset('😄')">😄</button>
+</div>
+<button class="secondary" onclick="goHome()">
+Skip mood
+</button>
 </div>
 </section>
 </div>
 <script>
-const steps=[
-{name:"MOVE",secs:180,prompt:"Wake the body gently. Try shoulder rolls, neck rolls, squats, ankle circles or simply shake it out."},
-{name:"JOURNAL",secs:120,prompt:"How am I feeling this morning? What would make today a good day?",journal:true},
-{name:"MEDITATE",secs:180,prompt:"Find a comfortable position. Let thoughts come and go. There is nothing you need to achieve."},
-{name:"BREATHE",secs:120,prompt:"Box breathing: inhale 4, hold 4, exhale 4, hold 4.",breath:true}
+var steps = [
+{
+name:"MOVE",
+secs:180,
+prompt:"Wake the body gently. Try shoulder rolls, neck rolls, squats, ankle circles or simply shake it out."
+},
+{
+name:"JOURNAL",
+secs:120,
+prompt:"How am I feeling this morning? What would make today a good day?",
+journal:true
+},
+{
+name:"MEDITATE",
+secs:180,
+prompt:"Find a comfortable position. Let thoughts come and go. There is nothing you need to achieve."
+},
+{
+name:"BREATHE",
+secs:120,
+prompt:"Box breathing: inhale 4, hold 4, exhale 4, hold 4.",
+breath:true
+}
 ];
-let step=0;
-let remaining=0;
-let running=false;
-let interval=null;
-let endAt=null;
-let entry={
+var currentStep = 0;
+var remaining = 180;
+var running = false;
+var timerInterval = null;
+var finishTime = null;
+var currentEntry = {
+date:"",
+journal:"",
+mood:""
+};
+function el(id){
+return document.getElementById(id);
+}
+function showScreen(name){
+el("home").classList.add("hidden");
+el("session").classList.add("hidden");
+el("done").classList.add("hidden");
+el(name).classList.remove("hidden");
+}
+function startReset(){
+currentStep = 0;
+currentEntry = {
 date:new Date().toISOString(),
 journal:"",
 mood:""
 };
-const $=id=>document.getElementById(id);
-$("date").textContent=new Date().toLocaleDateString(undefined,{
-weekday:"short",
-month:"short",
-day:"numeric"
-});
-$("startButton").addEventListener("click",start);
-$("action").addEventListener("click",action);
-$("doneButton").addEventListener("click",goHome);
-document.querySelectorAll("[data-mood]").forEach(button=>{
-button.addEventListener("click",()=>{
-finishMood(button.dataset.mood);
-});
-});
-renderHistory();
-renderStats();
-function show(id){
-["home","session","done"].forEach(x=>{
-$(x).classList.toggle("hidden",x!==id);
-});
+showScreen("session");
+prepareStep();
 }
-function start(){
-step=0;
-entry={
-date:new Date().toISOString(),
-journal:"",
-mood:""
-};
-show("session");
-prepare();
-}
-function prepare(){
-clearInterval(interval);
-interval=null;
-running=false;
-endAt=null;
-remaining=steps[step].secs;
-const s=steps[step];
-$("stage").textContent=s.name;
-$("stepCount").textContent=`${step+1} / ${steps.length}`;
-$("bar").style.width=((step+1)/steps.length*100)+"%";
-$("prompt").textContent=s.prompt;
-$("journalWrap").classList.toggle("hidden",!s.journal);
-$("breathWrap").classList.toggle("hidden",!s.breath);
-$("timerWrap").classList.toggle("hidden",!!s.breath);
-$("action").textContent=s.journal?"Start journaling":"Begin";
+function prepareStep(){
+clearInterval(timerInterval);
+timerInterval = null;
+running = false;
+finishTime = null;
+var s = steps[currentStep];
+remaining = s.secs;
+el("stage").textContent = s.name;
+el("stepCount").textContent =
+(currentStep + 1) + " / " + steps.length;
+el("bar").style.width =
+(((currentStep + 1) / steps.length) * 100) + "%";
+el("prompt").textContent = s.prompt;
 if(s.journal){
-$("journal").value="";
+el("journalWrap").classList.remove("hidden");
+el("journal").value = "";
+}else{
+el("journalWrap").classList.add("hidden");
 }
 if(s.breath){
-$("breathText").textContent="IN";
-$("breath").style.transform="scale(1)";
-}
-updateTimer();
-}
-function action(){
-if(running)return;
-running=true;
-$("action").textContent="In progress…";
-endAt=Date.now()+(remaining*1000);
-tick();
-interval=setInterval(tick,250);
-}
-function tick(){
-if(!running||!endAt)return;
-remaining=Math.max(
-0,
-Math.ceil((endAt-Date.now())/1000)
-);
-updateTimer();
-if(steps[step].breath){
-breathTick();
-}
-if(remaining<=0){
-next();
-}
-}
-function updateTimer(){
-const minutes=Math.floor(remaining/60);
-const seconds=remaining%60;
-$("timer").textContent=
-`${minutes}:${String(seconds).padStart(2,"0")}`;
-}
-function breathTick(){
-const elapsed=steps[step].secs-remaining;
-const phase=Math.floor(elapsed/4)%4;
-const labels=[
-"IN",
-"HOLD",
-"OUT",
-"HOLD"
-];
-$("breathText").textContent=labels[phase];
-$("breath").style.transform=
-phase===0
-?"scale(1.22)"
-:phase===2
-?"scale(.82)"
-:"scale(1)";
-}
-function next(){
-clearInterval(interval);
-interval=null;
-running=false;
-endAt=null;
-if(steps[step].journal){
-entry.journal=$("journal").value;
-}
-if(step<steps.length-1){
-step++;
-prepare();
+el("breathWrap").classList.remove("hidden");
+el("timerWrap").classList.add("hidden");
 }else{
-show("done");
+el("breathWrap").classList.add("hidden");
+el("timerWrap").classList.remove("hidden");
+}
+el("actionButton").textContent =
+s.journal ? "Start journaling" : "Begin";
+updateTimerDisplay();
+}
+function startTimer(){
+if(running){
+return;
+}
+running = true;
+finishTime =
+Date.now() + (remaining * 1000);
+el("actionButton").textContent =
+"In progress…";
+updateRunningTimer();
+timerInterval =
+setInterval(updateRunningTimer, 250);
+}
+function updateRunningTimer(){
+if(!running || finishTime === null){
+return;
+}
+var millisecondsLeft =
+finishTime - Date.now();
+remaining =
+Math.max(
+0,
+Math.ceil(millisecondsLeft / 1000)
+);
+updateTimerDisplay();
+if(steps[currentStep].breath){
+updateBreathing();
+}
+if(remaining <= 0){
+completeStep();
 }
 }
-document.addEventListener("visibilitychange",()=>{
-if(!document.hidden&&running){
-tick();
+function updateTimerDisplay(){
+var minutes =
+Math.floor(remaining / 60);
+var seconds =
+remaining % 60;
+el("timer").textContent =
+minutes + ":" +
+String(seconds).padStart(2,"0");
 }
-});
-function finishMood(mood){
-entry.mood=mood;
-save();
+function updateBreathing(){
+var total =
+steps[currentStep].secs;
+var elapsed =
+total - remaining;
+var phase =
+Math.floor(elapsed / 4) % 4;
+var labels =
+["IN","HOLD","OUT","HOLD"];
+el("breathText").textContent =
+labels[phase];
+if(phase === 0){
+el("breath").style.transform =
+"scale(1.2)";
+}
+else if(phase === 2){
+el("breath").style.transform =
+"scale(.82)";
+}
+else{
+el("breath").style.transform =
+"scale(1)";
+}
+}
+function completeStep(){
+clearInterval(timerInterval);
+timerInterval = null;
+running = false;
+finishTime = null;
+if(steps[currentStep].journal){
+currentEntry.journal =
+el("journal").value;
+}
+if(currentStep < steps.length - 1){
+currentStep++;
+prepareStep();
+}else{
+showScreen("done");
+}
+}
+document.addEventListener(
+"visibilitychange",
+function(){
+if(
+document.visibilityState === "visible" &&
+running
+){
+updateRunningTimer();
+}
+}
+);
+function finishReset(mood){
+currentEntry.mood = mood;
+saveCompletion();
 goHome();
 }
-function save(){
-let history=JSON.parse(
-localStorage.getItem("morningReset")||"[]"
+function goHome(){
+showScreen("home");
+renderHistory();
+renderStreak();
+}
+function saveCompletion(){
+var history = [];
+try{
+history =
+JSON.parse(
+localStorage.getItem("morningReset") || "[]"
 );
-const today=dayKey(new Date());
-history=history.filter(
-x=>dayKey(new Date(x.date))!==today
-);
-history.unshift(entry);
+}catch(e){
+history = [];
+}
+var today =
+dateKey(new Date());
+history =
+history.filter(function(item){
+return dateKey(
+new Date(item.date)
+) !== today;
+});
+history.unshift(currentEntry);
 localStorage.setItem(
 "morningReset",
-JSON.stringify(history.slice(0,365))
+JSON.stringify(
+history.slice(0,365)
+)
 );
-renderHistory();
-renderStats();
 }
-function goHome(){
-show("home");
-renderHistory();
-renderStats();
+function dateKey(date){
+var d =
+new Date(date);
+var year =
+d.getFullYear();
+var month =
+String(
+d.getMonth() + 1
+).padStart(2,"0");
+var day =
+String(
+d.getDate()
+).padStart(2,"0");
+return year + "-" +
+month + "-" +
+day;
 }
-function dayKey(date){
-const d=new Date(date);
-return [
-d.getFullYear(),
-String(d.getMonth()+1).padStart(2,"0"),
-String(d.getDate()).padStart(2,"0")
-].join("-");
-}
-function calculateStreaks(){
-const history=JSON.parse(
-localStorage.getItem("morningReset")||"[]"
+function renderStreak(){
+var history = [];
+try{
+history =
+JSON.parse(
+localStorage.getItem("morningReset") || "[]"
 );
-const days=[
-...new Set(history.map(x=>dayKey(x.date)))
-].sort().reverse();
-if(!days.length){
-return {current:0,best:0};
+}catch(e){
+history = [];
 }
-function asDate(key){
-const [y,m,d]=key.split("-").map(Number);
-return new Date(y,m-1,d);
+var unique = {};
+history.forEach(function(item){
+unique[dateKey(item.date)] = true;
+});
+var days =
+Object.keys(unique).sort().reverse();
+if(days.length === 0){
+el("streak").textContent =
+"0 🔥";
+el("best").textContent =
+"0";
+return;
 }
-let best=1;
-let run=1;
-for(let i=1;i<days.length;i++){
-const difference=
+var dates =
+days.map(function(key){
+var parts =
+key.split("-");
+return new Date(
+Number(parts[0]),
+Number(parts[1]) - 1,
+Number(parts[2])
+);
+});
+var best = 1;
+var run = 1;
+for(
+var i = 1;
+i < dates.length;
+i++
+){
+var difference =
 Math.round(
-(asDate(days[i-1])-asDate(days[i]))/86400000
+(dates[i-1] - dates[i]) /
+86400000
 );
-if(difference===1){
+if(difference === 1){
 run++;
-best=Math.max(best,run);
+if(run > best){
+best = run;
+}
 }else{
-run=1;
+run = 1;
 }
 }
-const today=new Date();
+var today =
+new Date();
 today.setHours(0,0,0,0);
-const yesterday=new Date(today);
+var yesterday =
+new Date(today);
 yesterday.setDate(
-yesterday.getDate()-1
+yesterday.getDate() - 1
 );
-let cursor=null;
-if(days[0]===dayKey(today)){
-cursor=new Date(today);
-}else if(days[0]===dayKey(yesterday)){
-cursor=new Date(yesterday);
+var current = 0;
+var cursor = null;
+if(
+dateKey(dates[0]) ===
+dateKey(today)
+){
+cursor =
+new Date(today);
 }
-let current=0;
+else if(
+dateKey(dates[0]) ===
+dateKey(yesterday)
+){
+cursor =
+new Date(yesterday);
+}
 if(cursor){
-for(const key of days){
-if(key===dayKey(cursor)){
+for(
+var j = 0;
+j < dates.length;
+j++
+){
+if(
+dateKey(dates[j]) ===
+dateKey(cursor)
+){
 current++;
 cursor.setDate(
-cursor.getDate()-1
+cursor.getDate() - 1
 );
-}else if(asDate(key)<cursor){
+}else{
 break;
 }
 }
 }
-return {
-current,
-best
-};
+el("streak").textContent =
+current + " 🔥";
+el("best").textContent =
+best;
 }
-function renderStats(){
-const stats=calculateStreaks();
-$("streak").textContent=
-`${stats.current} 🔥`;
-$("best").textContent=
-stats.best;
+function escapeHtml(text){
+var div =
+document.createElement("div");
+div.textContent =
+text || "";
+return div.innerHTML;
 }
 function renderHistory(){
-const history=JSON.parse(
-localStorage.getItem("morningReset")||"[]"
+var history = [];
+try{
+history =
+JSON.parse(
+localStorage.getItem("morningReset") || "[]"
 );
-const el=$("history");
-if(!history.length){
-el.innerHTML="";
+}catch(e){
+history = [];
+}
+if(history.length === 0){
+el("history").innerHTML = "";
 return;
 }
-el.innerHTML=
-"<h2>Recent resets</h2>"+
-history.slice(0,5).map(x=>`
-<div class="entry">
-<small>
-${new Date(x.date).toLocaleDateString(undefined,{
+var html =
+"<h2>Recent resets</h2>";
+history
+.slice(0,5)
+.forEach(function(item){
+var d =
+new Date(item.date);
+html +=
+'<div class="entry">';
+html +=
+"<small>" +
+d.toLocaleDateString(
+undefined,
+{
 weekday:"short",
 month:"short",
 day:"numeric"
-})}
-${x.mood||""}
-</small>
-${x.journal
-?`<p>${escapeHtml(x.journal)}</p>`
-:""}
-</div>
-`).join("");
 }
-function escapeHtml(text){
-return text.replace(
-/[&<>"']/g,
-character=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#039;"
-}[character])
+) +
+" " +
+(item.mood || "") +
+"</small>";
+if(item.journal){
+html +=
+"<p>" +
+escapeHtml(item.journal) +
+"</p>";
+}
+html +=
+"</div>";
+});
+el("history").innerHTML =
+html;
+}
+el("date").textContent =
+new Date().toLocaleDateString(
+undefined,
+{
+weekday:"short",
+month:"short",
+day:"numeric"
+}
 );
-}
+renderHistory();
+renderStreak();
 </script>
 </body>
 </html>
